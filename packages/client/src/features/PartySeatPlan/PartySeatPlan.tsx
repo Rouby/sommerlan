@@ -1,24 +1,17 @@
+import { Box, Button, Card, Group, Text, Title, Tooltip } from "@mantine/core";
 import {
-  Box,
-  Card,
-  Group,
-  Stack,
-  Text,
-  Title,
-  Tooltip,
-} from "@mantine/core";
-import {
-  IconDoorEnter,
-  IconDoorExit,
-  IconSnowflake,
-  IconArmchair,
-  IconDoor,
+  IconCheck,
+  IconDeviceDesktop,
+  IconHandFinger,
 } from "@tabler/icons-react";
+import dayjs from "dayjs";
 import { useAtomValue } from "jotai";
 import { useMutation, useQuery } from "urql";
 import { UserAvatar } from "../../components";
 import { graphql } from "../../gql";
 import { userAtom } from "../../state";
+import classes from "./PartySeatPlan.module.css";
+import { RoomFixture } from "./RoomFixture";
 
 const SEAT_SIZE = 80;
 const SEAT_GAP = 8;
@@ -62,7 +55,7 @@ export function PartySeatPlan() {
     `),
   });
 
-  const [{ fetching: saving }, updateAttending] = useMutation(
+  const [{ fetching: saving, error: saveError }, updateAttending] = useMutation(
     graphql(`
       mutation setSeatPreference($partyId: ID!, $input: UpdateAttendingInput!) {
         updateAttending(partyId: $partyId, input: $input) {
@@ -86,7 +79,7 @@ export function PartySeatPlan() {
   if (!myAttending || myAttending.dates.length === 0) return null;
 
   const registrationOpen = nextParty.registrationDeadline
-    ? new Date() <= new Date(nextParty.registrationDeadline)
+    ? !dayjs().startOf("day").isAfter(nextParty.registrationDeadline)
     : true;
 
   const { seatPlan } = nextParty;
@@ -102,9 +95,15 @@ export function PartySeatPlan() {
 
   function handleSeatClick(seatId: string) {
     if (!registrationOpen || saving || !hasPc) return;
-    const newSeat = myCurrentSeat === seatId ? "" : seatId;
-    updateAttending({ partyId: nextParty.id, input: { seatNumber: newSeat } });
+    updateAttending({ partyId: nextParty.id, input: { seatNumber: seatId } });
   }
+
+  const seats = seatPlan.elements.filter((element) => element.type === "TABLE");
+  const freeSeats = seats.filter(
+    (seat) => !attendingBySeat.has(seat.id),
+  ).length;
+  const mySeatLabel =
+    seats.find((seat) => seat.id === myCurrentSeat)?.label || myCurrentSeat;
 
   const gridWidth =
     seatPlan.width * SEAT_SIZE + (seatPlan.width - 1) * SEAT_GAP;
@@ -112,23 +111,95 @@ export function PartySeatPlan() {
     seatPlan.height * SEAT_SIZE + (seatPlan.height - 1) * SEAT_GAP;
 
   return (
-    <Card withBorder mt="md" p="md" radius="md">
-      <Title order={4} mb="xs">
-        Sitzplan
-      </Title>
-      <Text size="sm" c={hasPc ? "dimmed" : "red"} mb="md" fw={hasPc ? undefined : "bold"}>
-        {hasPc
-          ? "Wähle deinen Wunschplatz. Klicke auf einen freien Platz, um ihn zu reservieren. Dein Platz ist blau markiert."
-          : "Nur Teilnehmer mit einem PC können einen Sitzplatz reservieren."}
-      </Text>
+    <Card withBorder mt="md" p={{ base: "md", sm: "xl" }} radius="md">
+      <Group justify="space-between" align="flex-start" mb="md">
+        <Box>
+          <Text size="xs" fw={700} tt="uppercase" c="blue" mb={4}>
+            Dein Platz beim LAN
+          </Text>
+          <Title order={4}>Sitzplan</Title>
+          <Text size="sm" c="dimmed" mt={4}>
+            {hasPc
+              ? registrationOpen
+                ? "Wähle einen freien Platz im Raum. Du kannst deinen Platz während der Anmeldung wechseln."
+                : "Die Anmeldung ist geschlossen. Der Sitzplan kann nicht mehr geändert werden."
+              : "Nur Teilnehmer mit einem PC können einen Sitzplatz reservieren. Ändere dafür deine Angabe bei der Anmeldung."}
+          </Text>
+        </Box>
+        <Box className={classes.availability}>
+          <IconDeviceDesktop size={17} aria-hidden="true" />
+          <Text size="sm" fw={600}>
+            {freeSeats} von {seats.length} frei
+          </Text>
+        </Box>
+      </Group>
 
-      <Box style={{ overflowX: "auto" }}>
+      <Group className={classes.summary} justify="space-between" mb="md">
+        <Group gap="sm" wrap="nowrap">
+          <Box className={classes.summaryIcon}>
+            <IconCheck size={18} aria-hidden="true" />
+          </Box>
+          <Box aria-live="polite">
+            <Text size="xs" c="dimmed">
+              Dein Wunschplatz
+            </Text>
+            <Text fw={700}>
+              {saving
+                ? "Wird gespeichert …"
+                : mySeatLabel
+                  ? `Platz ${mySeatLabel}`
+                  : "Noch nicht ausgewählt"}
+            </Text>
+          </Box>
+        </Group>
+        {myCurrentSeat && registrationOpen && hasPc && (
+          <Button
+            variant="subtle"
+            color="gray"
+            size="xs"
+            disabled={saving}
+            onClick={() => handleSeatClick("")}
+          >
+            Platz freigeben
+          </Button>
+        )}
+      </Group>
+      {saveError && (
+        <Text role="alert" c="red" size="sm" mb="md">
+          Dein Platz konnte nicht gespeichert werden. Bitte versuche es erneut.
+        </Text>
+      )}
+      <Group gap="md" mb="sm" className={classes.legend}>
+        <Group gap={6}>
+          <Box className={`${classes.legendSwatch} ${classes.legendFree}`} />
+          <Text size="xs">Frei</Text>
+        </Group>
+        <Group gap={6}>
+          <Box className={`${classes.legendSwatch} ${classes.legendTaken}`} />
+          <Text size="xs">Belegt</Text>
+        </Group>
+        <Group gap={6}>
+          <Box className={`${classes.legendSwatch} ${classes.legendMine}`} />
+          <Text size="xs">Dein Platz</Text>
+        </Group>
+      </Group>
+
+      <Box
+        className={classes.mapViewport}
+        tabIndex={0}
+        role="region"
+        aria-label="Sitzplan – horizontal scrollbar"
+      >
+        <Text className={classes.scrollHint} size="xs" c="dimmed">
+          <IconHandFinger size={14} aria-hidden="true" /> Zum Erkunden seitlich
+          scrollen
+        </Text>
         <Box
+          className={classes.map}
           style={{
             position: "relative",
             width: gridWidth,
             height: gridHeight,
-            margin: "0 auto",
           }}
         >
           {seatPlan.elements.map((element) => {
@@ -137,147 +208,79 @@ export function PartySeatPlan() {
             const width = element.width * (SEAT_SIZE + SEAT_GAP) - SEAT_GAP;
             const height = element.height * (SEAT_SIZE + SEAT_GAP) - SEAT_GAP;
 
-            // If the element is a TABLE, render it as a selectable seat
             if (element.type === "TABLE") {
               const occupant = attendingBySeat.get(element.id);
               const isMySeat = myCurrentSeat === element.id;
               const isTaken = !!occupant && occupant.user.id !== user.id;
+              const canSelect =
+                !isTaken && !isMySeat && registrationOpen && hasPc && !saving;
+              const seatLabel = element.label || element.id;
+              const stateLabel = isMySeat
+                ? "dein Platz"
+                : occupant
+                  ? `belegt von ${occupant.user.displayName}`
+                  : "frei";
 
               return (
-                <Tooltip
+                <Box
                   key={element.id}
-                  label={
-                    occupant
-                      ? false
-                      : `Platz ${element.label || element.id} (frei)`
-                  }
-                  withArrow
-                  hidden={Boolean(occupant)}
+                  component="button"
+                  type="button"
+                  className={`${classes.seat} ${isMySeat ? classes.seatMine : isTaken ? classes.seatTaken : classes.seatFree}`}
+                  aria-label={`Platz ${seatLabel}, ${stateLabel}`}
+                  aria-pressed={isMySeat}
+                  aria-disabled={!canSelect}
+                  onClick={() => canSelect && handleSeatClick(element.id)}
+                  style={{ left, top, width, height }}
                 >
-                  <Card
-                    withBorder
-                    p={4}
-                    radius="sm"
-                    style={{
-                      position: "absolute",
-                      left,
-                      top,
-                      width,
-                      height,
-                      cursor:
-                        isTaken || (!registrationOpen && !isMySeat) || !hasPc
-                          ? "default"
-                          : "pointer",
-                      opacity: saving ? 0.6 : 1,
-                      backgroundColor: occupant ? "var(--mantine-color-gray-7)" : "var(--mantine-color-body)",
-                      borderColor: isMySeat
-                        ? "var(--mantine-color-blue-5)"
-                        : undefined,
-                      borderWidth: isMySeat ? 4 : undefined,
-                      transition: "background-color 0.15s, border-color 0.15s",
-                      zIndex: 3,
-                    }}
-                    onClick={() => !isTaken && handleSeatClick(element.id)}
-                  >
-                    <Stack align="center" justify="center" gap={2} h="100%">
-                      <Text size="xs" fw="bold" c={occupant ? "red" : "dimmed"} lh={1}>
-                        {element.label || element.id}
-                      </Text>
-                      {occupant ? (
-                        <UserAvatar user={occupant.user} size={32} />
-                      ) : (
-                        <Box
-                          style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: "50%",
-                            border: "2px dashed var(--mantine-color-gray-4)",
-                        }}
-                      />
-                      )}
-                    </Stack>
-                  </Card>
-                </Tooltip>
+                  <Text size="xs" fw={700} lh={1}>
+                    {seatLabel}
+                  </Text>
+                  {occupant ? (
+                    <UserAvatar user={occupant.user} size={24} />
+                  ) : (
+                    <Box className={classes.emptySeat}>
+                      <IconDeviceDesktop size={17} aria-hidden="true" />
+                    </Box>
+                  )}
+                  {occupant && !isMySeat && (
+                    <Text className={classes.seatCaption} size="xs">
+                      {occupant.user.displayName}
+                    </Text>
+                  )}
+                  <Text className={classes.seatStatus} size="xs" fw={700}>
+                    {isMySeat ? "Dein Platz" : occupant ? "Belegt" : "Frei"}
+                  </Text>
+                </Box>
               );
             }
 
-            // Static/decorative room elements
-            let bg = "var(--mantine-color-gray-1)";
-            let border = "1px solid var(--mantine-color-gray-3)";
-            let borderRadius = "md";
-            let icon = null;
-            let textColor = "var(--mantine-color-text)";
-
-            switch (element.type) {
-              case "COLUMN":
-                bg = "var(--mantine-color-gray-5)";
-                border = "2px solid var(--mantine-color-gray-7)";
-                borderRadius = "50%";
-                break;
-              case "FRIDGE":
-                bg = "var(--mantine-color-cyan-0)";
-                border = "2px solid var(--mantine-color-cyan-2)";
-                borderRadius = "sm";
-                icon = <IconSnowflake size={18} style={{ color: "var(--mantine-color-cyan-6)" }} />;
-                break;
-              case "ENTRANCE":
-                bg = "var(--mantine-color-green-0)";
-                border = "2px dashed var(--mantine-color-green-3)";
-                borderRadius = "sm";
-                icon = <IconDoorEnter size={18} style={{ color: "var(--mantine-color-green-6)" }} />;
-                break;
-              case "EXIT":
-                bg = "var(--mantine-color-red-0)";
-                border = "2px dashed var(--mantine-color-red-3)";
-                borderRadius = "sm";
-                icon = <IconDoorExit size={18} style={{ color: "var(--mantine-color-red-6)" }} />;
-                break;
-              case "COUCH":
-                bg = "var(--mantine-color-grape-0)";
-                border = "2px solid var(--mantine-color-grape-2)";
-                borderRadius = "md";
-                icon = <IconArmchair size={18} style={{ color: "var(--mantine-color-grape-6)" }} />;
-                break;
-              case "DOOR":
-                bg = "var(--mantine-color-gray-2)";
-                border = "2px solid var(--mantine-color-gray-4)";
-                borderRadius = "none";
-                icon = <IconDoor size={18} style={{ color: "var(--mantine-color-gray-6)" }} />;
-                break;
-              default:
-                break;
-            }
-
             return (
-              <Tooltip key={element.id} label={element.label || element.type} withArrow>
+              <Tooltip
+                key={element.id}
+                label={element.label || element.type}
+                withArrow
+              >
                 <Box
+                  className={`${classes.roomElement} ${element.type === "COLUMN" ? classes.column : ""}`}
+                  data-fixture={element.type}
                   style={{
                     position: "absolute",
                     left,
                     top,
                     width,
                     height,
-                    backgroundColor: bg,
-                    border,
-                    borderRadius,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: 4,
-                    zIndex: 2,
                   }}
                 >
-                  {icon}
+                  <RoomFixture type={element.type} />
                   {element.label && element.type !== "COLUMN" && (
                     <Text
                       size="xs"
                       fw="bold"
-                      c={textColor}
                       style={{
                         textAlign: "center",
                         lineHeight: 1.1,
-                        marginTop: icon ? 2 : 0,
+                        marginTop: 2,
                         fontSize: "11px",
                       }}
                     >
@@ -290,43 +293,6 @@ export function PartySeatPlan() {
           })}
         </Box>
       </Box>
-
-      <Group mt="md" gap="md" wrap="wrap">
-        <Group gap="xs">
-          <Box
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 4,
-              backgroundColor: "var(--mantine-color-body)",
-              border: "2px solid var(--mantine-color-blue-5)",
-            }}
-          />
-          <Text size="sm">Mein Platz</Text>
-        </Group>
-        <Group gap="xs">
-          <Box
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 4,
-              backgroundColor: "var(--mantine-color-gray-1)",
-            }}
-          />
-          <Text size="sm">Belegt</Text>
-        </Group>
-        <Group gap="xs">
-          <Box
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 4,
-              border: "2px dashed var(--mantine-color-gray-4)",
-            }}
-          />
-          <Text size="sm">Frei</Text>
-        </Group>
-      </Group>
     </Card>
   );
 }

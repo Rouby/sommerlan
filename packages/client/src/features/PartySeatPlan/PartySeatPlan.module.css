@@ -1,0 +1,226 @@
+.availability,
+.summary {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default);
+}
+
+.availability {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.summary {
+  padding: 12px 14px;
+}
+
+.summaryIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--mantine-color-blue-light-color);
+  background: var(--mantine-color-blue-light);
+}
+
+.legend {
+  color: var(--mantine-color-dimmed);
+}
+
+.legendSwatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.legendFree,
+.seatFree {
+  background: var(--mantine-color-teal-light);
+  border: 2px dashed var(--mantine-color-teal-7);
+}
+
+.legendTaken,
+.seatTaken {
+  background: var(--mantine-color-default-hover);
+  border: 2px solid var(--mantine-color-gray-6);
+}
+
+.legendMine,
+.seatMine {
+  background: var(--mantine-color-blue-light);
+  border: 2px solid var(--mantine-color-blue-5);
+}
+
+.mapViewport {
+  overflow-x: auto;
+  padding: 20px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default);
+}
+
+.mapViewport:focus-visible,
+.seat:focus-visible {
+  outline: 3px solid var(--mantine-color-blue-5);
+  outline-offset: 3px;
+}
+
+.map {
+  margin: 0 auto;
+}
+
+.scrollHint {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  white-space: nowrap;
+}
+
+.seat {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-text);
+  font: inherit;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.seat[aria-disabled="false"] {
+  cursor: pointer;
+}
+
+.seat[aria-disabled="false"]:hover {
+  border-color: var(--mantine-color-blue-5);
+  transform: translateY(-2px);
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+.seat[aria-disabled="true"] {
+  cursor: default;
+}
+
+.emptySeat {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-teal-7);
+}
+
+.seatCaption {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mantine-color-text);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.seatStatus {
+  padding: 2px 6px;
+  border-radius: var(--mantine-radius-xl);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.seatFree .seatStatus {
+  color: var(--mantine-color-white);
+  background: var(--mantine-color-teal-8);
+}
+
+.seatTaken .seatStatus {
+  color: var(--mantine-color-white);
+  background: var(--mantine-color-gray-7);
+}
+
+.seatMine .seatStatus {
+  color: var(--mantine-color-white);
+  background: var(--mantine-color-blue-8);
+}
+
+:global([data-mantine-color-scheme="dark"]) .legendFree,
+:global([data-mantine-color-scheme="dark"]) .seatFree {
+  border-color: var(--mantine-color-teal-4);
+}
+
+:global([data-mantine-color-scheme="dark"]) .legendTaken,
+:global([data-mantine-color-scheme="dark"]) .seatTaken {
+  border-color: var(--mantine-color-gray-5);
+}
+
+:global([data-mantine-color-scheme="dark"]) .emptySeat {
+  color: var(--mantine-color-teal-4);
+}
+
+.roomElement {
+  --fixture-fill: var(--mantine-color-default-hover);
+
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-dimmed);
+}
+
+.roomElement[data-fixture="COUCH"] {
+  --fixture-fill: var(--mantine-color-grape-light);
+  color: var(--mantine-color-grape-light-color);
+}
+
+.roomElement[data-fixture="FRIDGE"] {
+  --fixture-fill: var(--mantine-color-cyan-light);
+  color: var(--mantine-color-cyan-light-color);
+}
+
+.roomElement[data-fixture="ENTRANCE"] {
+  color: var(--mantine-color-green-light-color);
+}
+
+.roomElement[data-fixture="EXIT"] {
+  color: var(--mantine-color-red-light-color);
+}
+
+.fixtureIllustration,
+.fixtureIcon {
+  display: block;
+  width: auto;
+  max-width: 90%;
+  height: 55%;
+  min-height: 0;
+  flex-shrink: 1;
+}
+
+.column {
+  border-radius: 50%;
+  background: var(--mantine-color-default-hover);
+  box-shadow: inset 0 0 0 4px var(--mantine-color-body);
+}
+
+@media (max-width: 600px) {
+  .scrollHint {
+    display: flex;
+  }
+}
