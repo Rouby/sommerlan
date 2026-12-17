@@ -133,6 +133,8 @@
 }
 
 .roomElement {
+  --fixture-fill: var(--mantine-color-default-hover);
+
   position: absolute;
   z-index: 2;
   display: flex;
@@ -146,9 +148,38 @@
   color: var(--mantine-color-dimmed);
 }
 
+.roomElement[data-fixture="COUCH"] {
+  --fixture-fill: var(--mantine-color-grape-light);
+  color: var(--mantine-color-grape-light-color);
+}
+
+.roomElement[data-fixture="FRIDGE"] {
+  --fixture-fill: var(--mantine-color-cyan-light);
+  color: var(--mantine-color-cyan-light-color);
+}
+
+.roomElement[data-fixture="ENTRANCE"] {
+  color: var(--mantine-color-green-light-color);
+}
+
+.roomElement[data-fixture="EXIT"] {
+  color: var(--mantine-color-red-light-color);
+}
+
+.fixtureIllustration,
+.fixtureIcon {
+  display: block;
+  width: auto;
+  max-width: 90%;
+  height: 55%;
+  min-height: 0;
+  flex-shrink: 1;
+}
+
 .column {
   border-radius: 50%;
   background: var(--mantine-color-default-hover);
+  box-shadow: inset 0 0 0 4px var(--mantine-color-body);
 }
 
 @media (max-width: 600px) {

@@ -1,10 +1,5 @@
 import { Box, Button, Card, Group, Text, Title, Tooltip } from "@mantine/core";
 import {
-  IconDoorEnter,
-  IconDoorExit,
-  IconSnowflake,
-  IconArmchair,
-  IconDoor,
   IconCheck,
   IconDeviceDesktop,
   IconHandFinger,
@@ -16,6 +11,7 @@ import { UserAvatar } from "../../components";
 import { graphql } from "../../gql";
 import { userAtom } from "../../state";
 import classes from "./PartySeatPlan.module.css";
+import { RoomFixture } from "./RoomFixture";
 
 const SEAT_SIZE = 80;
 const SEAT_GAP = 8;
@@ -258,28 +254,6 @@ export function PartySeatPlan() {
               );
             }
 
-            let icon = null;
-
-            switch (element.type) {
-              case "FRIDGE":
-                icon = <IconSnowflake size={18} />;
-                break;
-              case "ENTRANCE":
-                icon = <IconDoorEnter size={18} />;
-                break;
-              case "EXIT":
-                icon = <IconDoorExit size={18} />;
-                break;
-              case "COUCH":
-                icon = <IconArmchair size={18} />;
-                break;
-              case "DOOR":
-                icon = <IconDoor size={18} />;
-                break;
-              default:
-                break;
-            }
-
             return (
               <Tooltip
                 key={element.id}
@@ -288,6 +262,7 @@ export function PartySeatPlan() {
               >
                 <Box
                   className={`${classes.roomElement} ${element.type === "COLUMN" ? classes.column : ""}`}
+                  data-fixture={element.type}
                   style={{
                     position: "absolute",
                     left,
@@ -296,7 +271,7 @@ export function PartySeatPlan() {
                     height,
                   }}
                 >
-                  {icon}
+                  <RoomFixture type={element.type} />
                   {element.label && element.type !== "COLUMN" && (
                     <Text
                       size="xs"
@@ -304,7 +279,7 @@ export function PartySeatPlan() {
                       style={{
                         textAlign: "center",
                         lineHeight: 1.1,
-                        marginTop: icon ? 2 : 0,
+                        marginTop: 2,
                         fontSize: "11px",
                       }}
                     >

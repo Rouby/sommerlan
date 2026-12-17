@@ -42,6 +42,15 @@ test("choose, change and release a seat using the keyboard", async ({
 
   const plan = page.getByRole("region", { name: /Sitzplan/ });
   await expect(page.getByText("Noch nicht ausgewählt")).toBeVisible();
+  for (const [type, label] of [
+    ["DOOR", "Tür"],
+    ["COUCH", "Sofa"],
+    ["FRIDGE", "Kühlschrank"],
+  ]) {
+    const fixture = plan.locator(`[data-fixture="${type}"]`);
+    await expect(fixture.getByText(label)).toBeVisible();
+    await expect(fixture.locator("svg")).toBeVisible();
+  }
   await expect(
     plan.getByRole("button", { name: "Platz A2, belegt von Bob Example" }),
   ).toHaveAttribute("aria-disabled", "true");
