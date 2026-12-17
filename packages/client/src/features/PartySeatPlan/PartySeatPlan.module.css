@@ -1,0 +1,158 @@
+.availability,
+.summary {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default);
+}
+
+.availability {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.summary {
+  padding: 12px 14px;
+}
+
+.summaryIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--mantine-color-blue-light-color);
+  background: var(--mantine-color-blue-light);
+}
+
+.legend {
+  color: var(--mantine-color-dimmed);
+}
+
+.legendSwatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.legendFree,
+.seatFree {
+  background: var(--mantine-color-body);
+  border: 1px dashed var(--mantine-color-default-border);
+}
+
+.legendTaken,
+.seatTaken {
+  background: var(--mantine-color-default-hover);
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+.legendMine,
+.seatMine {
+  background: var(--mantine-color-blue-light);
+  border: 2px solid var(--mantine-color-blue-5);
+}
+
+.mapViewport {
+  overflow-x: auto;
+  padding: 20px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default);
+}
+
+.mapViewport:focus-visible,
+.seat:focus-visible {
+  outline: 3px solid var(--mantine-color-blue-5);
+  outline-offset: 3px;
+}
+
+.map {
+  margin: 0 auto;
+}
+
+.scrollHint {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  white-space: nowrap;
+}
+
+.seat {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-text);
+  font: inherit;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.seat[aria-disabled="false"] {
+  cursor: pointer;
+}
+
+.seat[aria-disabled="false"]:hover {
+  border-color: var(--mantine-color-blue-5);
+  transform: translateY(-2px);
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+.seat[aria-disabled="true"] {
+  cursor: default;
+}
+
+.emptySeat {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-light-color);
+}
+
+.seatCaption {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mantine-color-dimmed);
+  line-height: 1;
+}
+
+.roomElement {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-dimmed);
+}
+
+.column {
+  border-radius: 50%;
+  background: var(--mantine-color-default-hover);
+}
+
+@media (max-width: 600px) {
+  .scrollHint {
+    display: flex;
+  }
+}
