@@ -237,18 +237,19 @@ export function PartySeatPlan() {
                     {seatLabel}
                   </Text>
                   {occupant ? (
-                    <UserAvatar user={occupant.user} size={28} />
+                    <UserAvatar user={occupant.user} size={24} />
                   ) : (
                     <Box className={classes.emptySeat}>
                       <IconDeviceDesktop size={17} aria-hidden="true" />
                     </Box>
                   )}
-                  <Text className={classes.seatCaption} size="xs">
-                    {isMySeat
-                      ? "Dein Platz"
-                      : occupant
-                        ? occupant.user.displayName
-                        : "Frei"}
+                  {occupant && !isMySeat && (
+                    <Text className={classes.seatCaption} size="xs">
+                      {occupant.user.displayName}
+                    </Text>
+                  )}
+                  <Text className={classes.seatStatus} size="xs" fw={700}>
+                    {isMySeat ? "Dein Platz" : occupant ? "Belegt" : "Frei"}
                   </Text>
                 </Box>
               );

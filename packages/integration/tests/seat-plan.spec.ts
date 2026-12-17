@@ -54,12 +54,34 @@ test("choose, change and release a seat using the keyboard", async ({
   await expect(
     plan.getByRole("button", { name: "Platz A2, belegt von Bob Example" }),
   ).toHaveAttribute("aria-disabled", "true");
+  await expect(
+    plan
+      .getByRole("button", { name: "Platz A2, belegt von Bob Example" })
+      .getByText("Belegt"),
+  ).toBeVisible();
   const firstSeat = plan.getByRole("button", { name: "Platz A1, frei" });
+  await expect(firstSeat.getByText("Frei")).toBeVisible();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-mantine-color-scheme",
+    "dark",
+  );
+  await expect(firstSeat.getByText("Frei")).toBeVisible();
+  await expect(
+    plan
+      .getByRole("button", { name: "Platz A2, belegt von Bob Example" })
+      .getByText("Belegt"),
+  ).toBeVisible();
   await firstSeat.focus();
   await page.keyboard.press("Enter");
   await expect(
     plan.getByRole("button", { name: "Platz A1, dein Platz" }),
   ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    plan
+      .getByRole("button", { name: "Platz A1, dein Platz" })
+      .getByText("Dein Platz"),
+  ).toBeVisible();
   await plan.getByRole("button", { name: "Platz A3, frei" }).click();
   await expect(page.getByText("Platz A3", { exact: true })).toBeVisible();
   await expect(
